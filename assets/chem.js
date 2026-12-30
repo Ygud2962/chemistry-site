@@ -2,9 +2,7 @@
 document.documentElement.classList.add('js');
 (()=>{
  const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s)), norm=s=>(s||'').toLocaleLowerCase('ru').replaceAll('ё','е').trim();
- const tog=$('.mobile-toggle'),nav=$('#site-nav'),closeNav=()=>{tog.setAttribute('aria-expanded','false');tog.setAttribute('aria-label','Открыть меню');nav.classList.remove('open')};
- tog.addEventListener('click',()=>{const op=!nav.classList.contains('open');nav.classList.toggle('open',op);tog.setAttribute('aria-expanded',String(op));tog.setAttribute('aria-label',op?'Закрыть меню':'Открыть меню')});
- nav.addEventListener('click',closeNav);document.addEventListener('click',e=>{if(!e.target.closest('.mast'))closeNav()});matchMedia('(min-width:981px)').addEventListener('change',closeNav);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){closeNav();tog.focus()}});
+ const closeNav=()=>{const n=document.querySelector('.ex-more');if(n)n.open=false};
  const dlg=$('#site-search'),q=$('#gsearch'),r=$('.global-results'),status=$('.search-count');
  const render=()=>{const words=norm(q.value).split(/\s+/).filter(Boolean),db=window.ChemIndex||[],found=words.length?db.filter(a=>words.every(w=>norm([a[0],a[1],a[3]].join(' ')).includes(w))).sort((a,b)=>Number(norm(b[0]).startsWith(words[0]))-Number(norm(a[0]).startsWith(words[0]))):db.filter(a=>['study.html','chem-labs.html','materials.html','plan.html','periodic-table.html','olimpiads.html','study.html?mode=teacher'].includes(a[2]));r.replaceChildren();status.textContent=words.length?(found.length===0?'Ничего не найдено. Попробуйте другое слово.':'Найдено: '+found.length+(found.length>24?' · Показаны первые 24':'')):'Быстрые переходы';for(const [name,cat,url] of found.slice(0,24)){const a=document.createElement('a'),t=document.createElement('strong'),k=document.createElement('small');a.href=url;t.textContent=name;k.textContent=cat;a.append(k,t);r.append(a)}};
  const open=()=>{if(!dlg.showModal)return false;closeNav();q.value='';render();if(!dlg.open)dlg.showModal();q.focus();return true};
