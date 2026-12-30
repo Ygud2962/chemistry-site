@@ -168,3 +168,130 @@ button,input,textarea,select,option{font-family:var(--science-text)!important}
 @media(min-width:761px){:is(.ex-brand small,.brand small,.mentor small,.ex-guide small,.base-title,.notation){font-size:10px}}
 @media(min-width:365px) and (max-width:760px){:is(.ex-brand small,.brand small,.mentor small,.ex-guide small,.base-title,.notation){font-size:9px!important}.mentor b,.ex-guide strong{font-size:12px}}
 @media(max-width:364px){:is(.base-title,.brand small){font-size:9px!important}}
+
+/* One type system. Manrope is the only typeface used for readable text.
+   Size is determined by information hierarchy, not by the page or illustration. */
+:root{
+ --science-display:var(--science-text);
+ --exp-serif:var(--science-text);
+ --exp-type:var(--science-text);
+ --u-h1:clamp(34px,4.3vw,60px);
+ --u-h2:clamp(28px,3vw,40px);
+ --u-h3:clamp(20px,2vw,26px);
+ --u-h4:18px;
+ --u-body:16px;
+ --u-meta:12px;
+}
+html body,html body :where(*){font-family:var(--science-text)!important;font-style:normal!important;font-synthesis:none}
+html body{font-size:var(--u-body);line-height:1.6}
+html body h1{font-size:var(--u-h1)!important;line-height:1.12!important;letter-spacing:-.03em!important;font-weight:700!important;overflow-wrap:normal;text-wrap:balance}
+html body h2{font-size:var(--u-h2)!important;line-height:1.2!important;letter-spacing:-.025em!important;font-weight:700!important}
+html body h3{font-size:var(--u-h3)!important;line-height:1.3!important;letter-spacing:-.015em!important;font-weight:700!important}
+html body :is(h4,h5,h6){font-size:var(--u-h4)!important;line-height:1.4!important;letter-spacing:-.005em!important;font-weight:700!important}
+html body :is(h1,h2,h3,h4,h5,h6) em{font-size:inherit!important;line-height:inherit!important;letter-spacing:inherit!important;font-weight:inherit!important}
+html body :is(small,time,figcaption){font-size:var(--u-meta)!important;line-height:1.4}
+html body :is(.eyebrow,.notation,.base-title,.history-note,.sheet-kicker,.ex-kicker,.jk,.v3-over,.mb-over,.rm-eyebrow,.dd-kicker,.cs-overline,.cl-kicker,.rx-kicker,.io-kicker){font-size:var(--u-meta)!important;line-height:1.45!important;letter-spacing:.075em!important}
+html body :is(.station .flag b,.counter,.meter+span,.flags small,.ex-utils #site-nav .ex-motion-pref,.ex-motion-indicator){font-size:12px!important;letter-spacing:.01em!important}
+html body :is(.subhero .intro,.station .sub,.journal p,.ex-profile p,.ex-directory p,.v3-page .reading-main .material-desc,.v3-page .ct-section p,.doc-section p,.doc-section li,.paper-section .teach p,.catalog-section .lede,.note-panel p,.cs-cover-copy>p:not(.cs-overline),.cl-copy>p:not(.eyebrow,.cl-kicker),.cl-routehead>p:not(.cl-kicker),.cl-routedesc,.cl-new-head>p:not(.cl-new-kicker),.cl-mix-hero p,.cl-tasklead>p,.cl-asbody>p,.rm-heading>p:not(.rm-eyebrow),.rm-result-title>p,.rm-explain>p:not(.rm-eyebrow),.rm-exhibits>header>p,.rm-catalog>p,.rm-safety p,.ion .io-intro p:not(.io-kicker),.ion .io-challenge>p,.rx-hero p:not(.rx-kicker),.rx-paper-head p,.rx-notes p,.rx-notes ul,.dd-hero-copy>p:not(.dd-kicker),.mb-note-top>p:last-child,.mb-discovery>p,.mb-polarity p,.sheet p:not(.sheet-kicker),.v3-dialog-copy p){font-size:var(--u-body)!important;line-height:1.6!important;font-weight:400}
+html body :is(.brand,.ex-brand>span){font-size:26px!important;line-height:1.12!important;font-weight:700!important;letter-spacing:-.03em!important}
+html body :is(.brand small,.ex-brand small){font-size:11px!important;line-height:1.3!important;letter-spacing:.01em!important;font-weight:400!important}
+html body :is(.mentor small,.ex-guide small){font-size:11px!important;line-height:1.35!important;letter-spacing:0!important;font-weight:400!important}
+html body :is(.mentor b,.ex-guide strong){font-size:14px!important;line-height:1.3!important;font-weight:700!important}
+html body .station .intro h1{margin-block:10px 12px;text-wrap:balance}
+html body .station .intro .sub{max-width:min(90%,68ch)}
+html body .station .flag{font-size:13px!important;letter-spacing:0}
+html body .station .latin i{font-size:25px!important;font-weight:700!important;line-height:1.25!important}
+html body .station .latin span{font-size:13px!important}
+html body .station .base-title{text-transform:uppercase}
+html body .station footer{font-size:12px!important;line-height:1.35;letter-spacing:0}
+html body .ex-profile #v3-teacher,html body .teach h2{text-wrap:balance}
+html body .ex-profile #v3-teacher em{display:block}
+html body .journal dd{font-size:17px!important;line-height:1.45!important;font-weight:700}
+html body .ex-index :is(a,button)>strong{font-size:20px!important;line-height:1.4!important;font-weight:700!important}
+html body .ex-profile :is(dt,figcaption),html body .journal dt,html body .ex-index small{font-size:var(--u-meta)!important;letter-spacing:.05em}
+html body .ex-foot h2{font-size:var(--u-meta)!important;line-height:1.45!important;font-weight:700!important;letter-spacing:.065em!important}
+html body .ex-foot section>a,html body .ex-fgrid p{font-size:13px!important;line-height:1.6!important}
+html body .ex-end{font-size:11px!important;line-height:1.45}
+html body :is(.ex-utils #site-nav a,.ex-profile-links a,.ex-grades a){font-size:13px!important;line-height:1.45}
+html body :is(.ex-profile dd,.results-note,.topic-row span span,.v3-page .material-desc,.v3-page .lessonbody){font-size:15px;line-height:1.55}
+html body dialog h2{font-size:clamp(24px,3vw,30px)!important;line-height:1.25!important;letter-spacing:-.02em!important}
+html body dialog h3{font-size:clamp(20px,2vw,24px)!important;line-height:1.35!important}
+html body #detail .sheet .secondary{white-space:normal}
+html body :is(.v3-page .material-title,.v3-page .side-nav h3,.v3-page .ct-route h3,.v3-page .ct-grade h3,.cs-workbook .st-topic h3,.cs-workbook .st-box h3,.cs-workbook .cs-think h3,.cl-new-label h3,.cl-tasklead h2,.rm-control h2,.mb-builder #mb-name,.dd-inspect h3,.rx-paper-head h3){font-size:clamp(18px,1.7vw,23px)!important;line-height:1.35!important;font-weight:700!important;letter-spacing:-.012em!important}
+html body .v3-page .topic-row strong{font-size:clamp(18px,1.6vw,21px)!important;line-height:1.35!important;font-weight:700!important;letter-spacing:-.012em!important}
+html body .v3-page :is(.side-nav h3,.toc h2){font-size:20px!important;line-height:1.35!important}
+html body .v3-page .doc-section h2{overflow-wrap:anywhere}
+html body .ptable .cell small{font-size:11px!important;line-height:1.3!important}
+html body .ptable .cell i{font-size:11px!important;line-height:1.3!important}
+html body .ptable .cell b{font-size:clamp(17px,1.55vw,21px)!important;line-height:1.1!important}
+html body .cl-mix-hero h3{font-size:var(--u-h2)!important;line-height:1.2!important;letter-spacing:-.025em!important}
+html body .ion .io-listitem h3{font-size:13px!important;line-height:1.35!important;letter-spacing:0!important}
+html body .mb-builder #mb-name #mb-compound{font-size:16px!important;line-height:1.45!important;letter-spacing:0!important}
+html body .mb-empty p,html body .mb-locked>span{font-size:20px!important;font-weight:700!important;line-height:1.35!important}
+html body .mb-polarity h3,html body .mb-polarity p{font-size:16px!important;line-height:1.5!important}
+html body .mb-palette small{font-size:11px!important}
+html body .rx-paper:fullscreen .rx-paper-head h3,html body .rm-bench:fullscreen .rm-control h2{font-size:clamp(26px,3.5vw,42px)!important}
+html body .rx-paper:fullscreen .rx-stage h4{font-size:clamp(20px,2.5vw,34px)!important}
+@media(max-width:760px){
+ html body :is(.brand,.ex-brand>span){font-size:22px!important}
+ html body :is(.brand small,.ex-brand small,.mentor small,.ex-guide small){font-size:10px!important}
+ html body :is(.mentor b,.ex-guide strong){font-size:12px!important;line-height:1.3!important}
+ html body .ex-head .ex-guide span{max-width:96px;min-width:0}
+ html body .ex-head .ex-guide strong{font-size:11px!important;white-space:normal}
+ html body .ex-head .ex-guide small{white-space:normal}
+ html body .station .flag{font-size:12px!important}
+ html body .station .flag b{font-size:11px!important}
+ html body .station .notation{font-size:10px!important;letter-spacing:.035em!important}
+ html body .station .counter{font-size:11px!important}
+ html body .station .latin i{font-size:22px!important}
+ html body .station .latin span{font-size:11px!important}
+ html body .station .base-title{font-size:10px!important;letter-spacing:.06em!important}
+ html body .station footer{font-size:10px!important;line-height:1.4;gap:6px;flex-wrap:wrap;align-items:center}
+ html body .station .eyebrow{font-size:11px!important;letter-spacing:.065em!important}
+ html body .station .sub{font-size:14px!important;line-height:1.55!important;max-width:min(90%,36ch)}
+ html body .station .intro h1{margin-block:10px 9px}
+ html body .station .mentor small{font-size:10px!important}
+ html body .ex-profile .ex-kicker,html body .ex-directory .ex-kicker{font-size:11px!important}
+ html body .ex-profile h2{overflow-wrap:normal}
+ html body .ex-index :is(a,button)>strong{font-size:18px!important;line-height:1.4!important}
+ html body .ex-foot section>a,html body .ex-fgrid p{font-size:13px!important}
+ html body .ex-float a{font-size:11px!important;letter-spacing:-.03em}
+ html body .ex-float a>span{min-width:0;white-space:normal;text-align:center;line-height:1.13}
+ html body .ex-float a{min-height:47px}
+}
+@media(max-width:364px){
+ html body .station .mentor b{font-size:11px!important}
+ html body .station .mentor small{font-size:10px!important}
+ html body .station .flag{gap:4px;padding-inline:6px;font-size:11px!important}
+ html body .station .flag b{font-size:10px!important}
+ html body .station .notation{letter-spacing:.01em!important}
+ html body .station footer{font-size:10px!important;gap:3px}
+ html body .station .fieldnotes .bar{width:12px}
+ html body .station .counter{font-size:10px!important}
+ html body .station .dock a{font-size:12px!important}
+ html body .ex-float a{font-size:10px!important}
+}
+@media print{
+ html body h1{font-size:18pt!important;line-height:1.25!important}
+ html body h2{font-size:14pt!important;line-height:1.3!important}
+ html body h3{font-size:12pt!important;line-height:1.4!important}
+ html body :is(h4,h5,h6){font-size:11pt!important;line-height:1.4!important}
+}
+
+
+/* Instrument captions are compact, but the explanatory text remains normal reading size. */
+html body :is(.mb-lede,.cl-intro>p:not(.cl-over,.cl-folio),.rx-intro p:not(.rx-over),.dd-inspect p:not(.dd-kicker)){font-size:var(--u-body)!important;line-height:1.6!important}
+html body :is(.cl-new-label p,.rm-control>p,.mb-palette-head p,.mb-bond-head p,.mb-feedback,.io-challenge .io-feedback){font-size:14px!important;line-height:1.5!important}
+html body :is(.cl-routeindex,.cl-over,.cl-new-label>span,.rm-viewmark,.mb-hero-bottom,.mb-model-head,.mb-keyhelp,.mb-palette-head>span,.rx-over,.rx-nodestatus,.rx-step-label,.io-label,.io-viewname,.io-counter>span,.dd-casenum,.lib-branches a>span){font-size:11px!important;line-height:1.4!important;letter-spacing:.04em!important}
+html body :is(.cl-folio,.rx-nodenumber,.rm-control label>span:first-child){font-size:10px!important;line-height:1.4!important}
+html body .mb-model-head>span{white-space:normal}
+html body .mb-palette .mb-ball{font-size:13px!important}
+html body .mb-hero .crumb{font-size:11px!important}
+html body .mb-keyhelp{font-size:12px!important;letter-spacing:0!important;line-height:1.55!important}
+@media(max-width:720px){
+ html body .station .sub{font-size:15px!important}
+ html body .mb-palette .mb-ball{font-size:12px!important}
+}
+@media(max-width:364px){
+ html body .mb-palette .mb-ball{font-size:11px!important}
+}
