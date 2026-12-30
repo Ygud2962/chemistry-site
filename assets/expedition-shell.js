@@ -5,7 +5,7 @@ document.addEventListener('click',ev=>{if(menu?.open&&!menu.contains(ev.target))
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&menu?.open){menu.open=false;menu.querySelector('summary')?.focus()}});
 const dock=q('.ex-float'), page=location.pathname.split('/').pop(), query=()=>new URLSearchParams(location.search);
 const update=()=>{
- let active=page==='periodic-table.html'?'elements':page==='chem-labs.html'?'lab':page==='study.html'?(['practice','control','review','exam'].includes(query().get('mode'))?'practice':'learn'):'';
+ let active=['periodic-table.html','element-detective.html'].includes(page)?'elements':['chem-labs.html','reaction-mixer.html','ions.html','reactions.html','molecule-builder.html'].includes(page)?'lab':page==='study.html'?(['practice','control','review','exam'].includes(query().get('mode'))?'practice':'learn'):'';
  dock?.querySelectorAll('[data-exp-path]').forEach(a=>{if(a.dataset.expPath===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 };
 update();addEventListener('popstate',update);addEventListener('hashchange',update);
