@@ -82,7 +82,7 @@ body[data-reaction-mixer] .ex-float a[data-exp-path=lab]{background:var(--exp-pi
  .rm-optics{height:clamp(320px,30vw,444px);aspect-ratio:auto;background:radial-gradient(ellipse at center,#294553,#122332)}
  .rm-control-intro{margin-bottom:16px}.rm-formula{margin-bottom:13px}.rm-stage-top,.rm-stage-controls{min-height:44px}
 }
-.rm-mix span{font-family:Arial,"DejaVu Sans",sans-serif;font-variant-emoji:text}
+.rm-mix span{font-family:ScienceText,Arial,"DejaVu Sans",sans-serif;font-variant-emoji:text}
 .rm-bench:fullscreen,.rm-bench.rm-presentation{min-height:100svh}
 .rm-bench:fullscreen .rm-optics,.rm-bench.rm-presentation .rm-optics{height:clamp(250px,60svh,700px);aspect-ratio:auto}
 /* Preserve complete glass geometry, especially the sediment at its base. */

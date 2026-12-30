@@ -10,6 +10,18 @@
  let data=restore(), mode='explore',grade='all',level='all',route=routes[0],step=0,reveal=false,wrong=-1,shownHint=false,completed=false;
  const put=()=>{try{localStorage.setItem(key,JSON.stringify(data))}catch{$('#rx-storage').textContent='Браузер не разрешает сохранение. Результаты доступны до закрытия страницы.'}};
  const blank=r=>({step:0,clean:r.steps.map(()=>true),accepted:false});
+ // Animate changes, not entire screens; already open compounds stay visually stable.
+ const motionPref=matchMedia('(prefers-reduced-motion: reduce)'),printPref=matchMedia('print');
+ let mapState=null,stageState=null,progressState=null;
+ const canMove=()=>document.documentElement.dataset.scienceMotion!=='off'&&!motionPref.matches&&!printPref.matches;
+ const moveIn=(el,dy=8,delay=0,duration=400)=>{
+  if(el?.animate&&canMove())el.animate([{opacity:.8,transform:'translateY('+dy+'px)'},{opacity:1,transform:'none'}],{duration,delay,easing:'cubic-bezier(.18,.72,.22,1)',fill:delay?'backwards':'none'})
+ };
+ const slide=(el,frames,duration=420)=>{if(el?.animate&&canMove())el.animate(frames,{duration,easing:'cubic-bezier(.18,.72,.22,1)'})};
+ function cancelMotion(){$('#rx-work')?.getAnimations?.({subtree:true}).forEach(a=>a.cancel())}
+ motionPref.addEventListener?.('change',()=>{if(motionPref.matches)cancelMotion()});addEventListener('beforeprint',cancelMotion);
+ new MutationObserver(()=>{if(!canMove())cancelMotion()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-science-motion']});
+
  const available=()=>routes.filter(r=>(grade==='all'||String(r.grade)===grade)&&(level==='all'||r.level===level));
  const levelText=r=>r.level==='basic'?'Базовый':'Повышенный';
  const describe=r=>r.grade+' класс · '+levelText(r);
@@ -26,11 +38,17 @@
  }
  function renderProgress(){
   const count=Object.keys(data.done).length;$('#rx-progress').innerHTML='<b>'+count+' / '+routes.length+'</b><span>пройдено</span><i><em style="width:'+100*count/routes.length+'%"></em></i>';
+  if(canMove()&&progressState!==count){
+   slide($('#rx-progress em'),[{width:(100*(progressState??0)/routes.length)+'%'},{width:(100*count/routes.length)+'%'}],630);
+   if(progressState!==null)slide($('#rx-progress b'),[{transform:'scale(.96)'},{transform:'scale(1.08)',offset:.38},{transform:'none'}],430)
+  }
+  progressState=count;
   $('#rx-progress-caption').textContent=count+' из '+routes.length;
   $('#rx-log').innerHTML=routes.map(r=>'<button type="button" class="rx-logrow" data-rx="log" data-route="'+r.id+'"><span>'+E(r.title)+' <small>'+r.grade+' кл.</small></span><span>'+(data.done[r.id]?'✓ '+data.done[r.id].best+'/'+r.steps.length+' с первой попытки':'Не пройдена')+'</span></button>').join('');
  }
  function map(){
-  const current=route.steps.length;
+  const prior=mapState,current=route.steps.length,changed=prior?.route!==route.id||prior?.mode!==mode;
+  mapState={route:route.id,mode,step,reveal,completed};
   $('#rx-step-count').textContent=(completed?'Пройдено':('Связь '+(step+1)+' / '+current));
   $('#rx-track').innerHTML=route.nodes.map((node,i)=>{
    // In challenge mode every unreached product stays hidden until the learner finds its link.
@@ -44,6 +62,23 @@
     else part+='<li class="rx-arrow '+(open?'rx-open':'')+' '+(i===step?'rx-current':'')+'"><div><span>'+E(open?route.steps[i].kind:'Связь '+(i+1))+'</span><i aria-hidden="true"></i></div></li>';
    }return part;
   }).join('');
+  if(canMove()){
+   const nodes=$$('#rx-track .rx-node'),arrows=$$('#rx-track .rx-arrow');
+   if(changed){
+    nodes.forEach((n,i)=>moveIn(n.querySelector('.rx-node-disc'),10,Math.min(150,40*i),485));
+    arrows.forEach((a,i)=>{moveIn(a,5,Math.min(150,46*i),450);if(mode==='explore')a.classList.add('rx-link-draw')});
+   }else{
+    const reached=completed?current:step+(reveal?1:0),oldReached=prior.completed?current:prior.step+(prior.reveal?1:0);
+    if(reached>oldReached&&mode!=='explore'){
+     for(let i=oldReached+1;i<=reached;i++){
+      nodes[i]?.classList.add('rx-node-unlocked');arrows[i-1]?.classList.add('rx-link-draw');
+      slide(nodes[i]?.querySelector('strong'),[{transform:'scale(.91)',opacity:.82},{transform:'scale(1.05)',opacity:1,offset:.52},{transform:'none',opacity:1}],530)
+     }
+    }
+    if(step!==prior.step){nodes[step+1]?.classList.add('rx-node-selected');arrows[step]?.classList.add('rx-link-draw')}
+    if(completed&&!prior.completed)nodes.forEach((n,i)=>slide(n.querySelector('.rx-node-disc'),[{transform:'translateY(0)'},{transform:'translateY(-4px)',offset:.32},{transform:'none'}],420+i*55))
+   }
+  }
  }
  function challengeOrder(s){
    const order=s.choices.map((label,index)=>({label,index}));let h=2166136261;
@@ -51,7 +86,7 @@
    for(let i=order.length-1;i>0;i--){h=(Math.imul(h,1664525)+1013904223)>>>0;const j=h%(i+1);[order[j],order[i]]=[order[i],order[j]]}
    return order
  }
- function renderStage(){
+ function renderStageContent(){
   const s=route.steps[step],a=$('#rx-stage'),actions=$('#rx-actions'),source='<a href="'+route.source+'" class="rx-textlink">К учебному материалу ↗</a>';
   actions.innerHTML='';
   if(mode==='challenge'&&completed){
@@ -73,11 +108,37 @@
    (reveal?'<div class="rx-explanation" role="status" tabindex="-1"><b>Верно · '+E(s.kind)+'</b><p>'+E(s.explain)+'</p></div>':wrong>=0?'<div class="rx-try" role="status" tabindex="-1"><b>Пока не так.</b> Сравните состав и заряд частиц либо тип функциональной группы. Попробуйте ещё.</div>':'')+(shownHint&&!reveal?'<p class="rx-hint" role="status" tabindex="-1">Подсказка: '+E(s.hint)+'</p>':'');
   actions.innerHTML=reveal?btn('next',step<route.steps.length-1?'Дальше →':'К результату →','rx-primary'):btn('hint','Подсказка','rx-secondary',shownHint?'disabled':'');
  }
+ function renderStage(){
+  const last=stageState,scene={key:route.id+':'+mode+':'+step,reveal,wrong,shownHint,completed};
+  renderStageContent();stageState=scene;
+  if(!canMove())return;
+  const different=last?.key!==scene.key;
+  if(different&&!completed){
+   moveIn($('.rx-stage .rx-step-label'),5,0,350);moveIn($('.rx-stage h4'),10,25,440);
+   $$('.rx-choices>button,.rx-teachopts>div').forEach((n,i)=>moveIn(n,7,Math.min(120,35*i),410));
+   moveIn($('.rx-actions'),5,70,330);
+  }
+  if((mode==='explore'&&different)||(reveal&&(different||!last?.reveal))){
+   const x=$('.rx-explanation');moveIn(x,8,25,455);x?.classList.add('rx-feedback-enter');
+   $('.rx-right')?.classList.add('rx-answer-locked')
+  }
+  if(wrong>=0&&!reveal&&(different||wrong!==last?.wrong)){
+    const x=$('.rx-try');moveIn(x,7,0,350);x?.classList.add('rx-feedback-enter');
+    slide($('.rx-wrong'),[{transform:'translateX(-4px)'},{transform:'translateX(3px)',offset:.35},{transform:'none'}],340)
+  }
+  if(shownHint&&!reveal&&(different||!last?.shownHint))moveIn($('.rx-hint'),8,0,410);
+  if(completed&&!last?.completed){
+   const x=$('.rx-finished');moveIn(x,11,0,470);x?.classList.add('rx-finish-enter');
+   slide($('.rx-mark'),[{transform:'scale(.86)'},{transform:'scale(1.12)',offset:.44},{transform:'none'}],560)
+  }
+ }
  function render(){
+  const oldMap=mapState;
   const p=$('#rx-paper');p.dataset.mode=mode;$$('.rx-modes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));$('#rx-fullscreen').hidden=mode!=='teacher';$('#rx-fullscreen').textContent=document.fullscreenElement?'Выйти с полного экрана':'На весь экран ⛶';
   $('#rx-route-index').textContent=String(routes.indexOf(route)+1).padStart(2,'0')+' / '+describe(route);
   $('#rx-route-title').textContent=route.title;$('#rx-route-sub').textContent=route.summary;
   fillSelect();map();renderStage();renderProgress();
+  if(oldMap?.route!==route.id||oldMap?.mode!==mode){moveIn($('.rx-paper-head'),10,0,390);moveIn($('.rx-map'),7,25,455)}
   $('#rx-sources').innerHTML='<li><a href="'+route.source+'">Материал ресурсного центра</a></li>'+route.refs.map(k=>'<li><a href="'+books[k][1]+'" target="_blank" rel="noopener">'+E(books[k][0])+' ↗</a></li>').join('');
  }
  function focus(el){const e=$(el);if(e){if(!e.matches('button,select,a,[tabindex]'))e.tabIndex=-1;e.focus({preventScroll:true});}}

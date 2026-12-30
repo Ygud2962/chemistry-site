@@ -4,7 +4,7 @@
 @font-face{font-family:CLPlate;src:url(../expedition/display-i.woff) format("woff");font-display:swap;font-weight:400;font-style:italic}
 @font-face{font-family:CLField;src:url(../expedition/sans.woff) format("woff");font-display:swap;font-weight:400}
 @font-face{font-family:CLField;src:url(../expedition/sans-b.woff) format("woff");font-display:swap;font-weight:700}
-:root[data-theme] main#main.cl{--paper:#f0f4f1;--surface:#f9fbf7;--ink:#132e3d;--muted:#455d65;--blue:#115b67;--onblue:#fff;--line:#b7c9c5;--faint:#e0eae7;--good:#0a593f;--warn:#873b1f;--warm:#82422d;--serif:CLPlate,Georgia,serif;--sans:CLField,system-ui,sans-serif;--cpad:clamp(18px,5vw,88px);font-family:var(--sans);background:var(--paper)}
+:root[data-theme] main#main.cl{--paper:#f0f4f1;--surface:#f9fbf7;--ink:#132e3d;--muted:#455d65;--blue:#115b67;--onblue:#fff;--line:#b7c9c5;--faint:#e0eae7;--good:#0a593f;--warn:#873b1f;--warm:#82422d;--serif:ScienceDisplay,Georgia,"Times New Roman",serif;--sans:ScienceText,Arial,"DejaVu Sans",sans-serif;--cpad:clamp(18px,5vw,88px);font-family:var(--sans);background:var(--paper)}
 :root[data-theme=dark] main#main.cl{--paper:#0a1b27;--surface:#102633;--ink:#f1f1e6;--muted:#b2c7cb;--blue:#a3e2df;--onblue:#092830;--line:#35505a;--faint:#172f3b;--good:#b5e7bd;--warn:#ffc09a;--warm:#f2bd92}
 #main.cl .cl-wrap{max-width:none;padding:0}
 #cl-station,#cl-detective,.cl-routes,.cl-shelf{width:min(100%,1510px);padding-inline:var(--cpad);margin-inline:auto}

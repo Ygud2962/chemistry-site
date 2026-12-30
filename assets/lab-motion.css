@@ -1,0 +1,33 @@
+/* Expedition: supplementary motion only inside the six laboratory exhibits.
+   No changes to instrument/canvas coordinates, values, navigation or data. */
+body[data-lab-motion]{--lm-accent:#226d69;--lm-glow:rgba(54,135,127,.26);--lm-warm:#edc19b;--lm-ease:cubic-bezier(.22,.82,.24,1)}
+html[data-theme=dark] body[data-lab-motion]{--lm-accent:#a0e4d9;--lm-glow:rgba(147,228,216,.22)}
+body[data-lab-motion] main :is(button,a,summary):where(:focus-visible){scroll-margin-block-end:102px}
+body[data-lab-motion] main :is(button,a,summary):where([aria-disabled=true],:disabled){cursor:default}
+@media(prefers-reduced-motion:no-preference){
+ /* Controls answer on press; chemistry diagrams themselves remain fixed. */
+ html:not([data-science-motion=off]) body[data-lab-motion] main :is(button:not(.mb-node),.cl-routelist>a,.cl-new-journal>a,.rm-preset,a.cl-enter,.io-options label>span,.cell,.matchbutton,summary){transition-property:background-color,border-color,box-shadow,color,translate,transform,scale,opacity;transition-duration:.24s;transition-timing-function:var(--lm-ease)}
+ html:not([data-science-motion=off]) body[data-lab-motion] main :is(.cl-primary,.cl-secondary,.cl-chip,.cl-vial,.mb-primary,.mb-quiet,.mb-hint,.mb-palette button,.mb-tasks button,.dd-solid,.dd-ghost,.dd-choices button,.io-primary,.io-secondary,.io-instrument button,.rm-mix,.rm-reset,.rm-glass-button,.matchbutton):not(:disabled):active{translate:0 1px}
+ html:not([data-science-motion=off]) body[data-lab-motion] main :is(.cl-primary,.mb-primary,.dd-solid,.io-primary,.rm-mix):not(:disabled){transition:box-shadow .27s var(--lm-ease),filter .2s,translate .22s var(--lm-ease)}
+ html:not([data-science-motion=off]) body[data-lab-motion] main :is(.cl-primary,.mb-primary,.dd-solid,.io-primary,.rm-mix):not(:disabled):focus-visible{box-shadow:0 0 0 4px var(--lm-glow)}
+ @media(hover:hover) and (pointer:fine){
+  html:not([data-science-motion=off]) body[data-lab-motion] main :is(.cl-primary,.cl-secondary,.cl-chip,.cl-vial,.mb-primary,.mb-quiet,.mb-hint,.mb-palette button,.mb-tasks button,.dd-solid,.dd-ghost,.dd-choices button,.io-primary,.io-secondary,.io-instrument button,.rm-mix,.rm-reset,.rm-glass-button,.matchbutton):not(:disabled):hover{translate:0 -2px;box-shadow:0 7px 18px -10px var(--lm-accent)}
+  html:not([data-science-motion=off]) body[data-lab-motion] main :is(.cl-routelist>a,.cl-new-journal>a,.rm-preset):hover{translate:0 -2px}
+  html:not([data-science-motion=off]) body[data-lab-motion] main :is(.cl-routelist>a,.cl-new-journal>a,.rm-preset) :is(img,.cl-mix-visual){transition:filter .45s var(--lm-ease),scale .65s var(--lm-ease)}
+  html:not([data-science-motion=off]) body[data-lab-motion] main :is(.cl-routelist>a,.cl-new-journal>a,.rm-preset):hover :is(img,.cl-mix-visual){filter:brightness(1.065)}
+  html:not([data-science-motion=off]) body[data-lab-motion] main .cell:not(.dim):hover{position:relative;z-index:2;translate:0 -3px;box-shadow:0 8px 17px -9px var(--lm-accent)}
+ }
+ html:not([data-science-motion=off]) body[data-lab-motion] main :is(.cl-bar i,#dd-progress){transition:width .62s var(--lm-ease),background-color .3s}
+ html:not([data-science-motion=off]) body[data-lab-motion] main .io-progress:after{transition:width .62s var(--lm-ease)}
+ html:not([data-science-motion=off]) body[data-lab-motion] main .mb-segments i{transition:background-color .4s,box-shadow .4s,scale .3s}
+ html:not([data-science-motion=off]) body[data-lab-motion] main .mb-segments i.done{box-shadow:0 0 5px var(--lm-glow)}
+ html:not([data-science-motion=off]) body[data-lab-motion] main .mb-node.mb-new>.mb-ball{animation:lm-atom-appearance .52s var(--lm-ease)}
+ @keyframes lm-atom-appearance{from{opacity:.25;scale:.73;filter:brightness(1.2)}55%{opacity:1;scale:1.07;filter:brightness(1.1)}to{opacity:1;scale:1;filter:none}}
+ html:not([data-science-motion=off]) body[data-lab-motion] main :is(.rm-swatch,#rm-swatch-a,#rm-swatch-b){transition:background-color .45s var(--lm-ease),box-shadow .3s}
+ html:not([data-science-motion=off]) body[data-lab-motion=periodic] main .cell.dim{transition:opacity .38s var(--lm-ease),background-color .22s,translate .2s}
+ html:not([data-science-motion=off]) body[data-lab-motion] main :is(.mb-stage,.cl-stage,.io-lab,.rm-optics,.dd-tile){transition:border-color .35s var(--lm-ease),box-shadow .35s var(--lm-ease)}
+ html:not([data-science-motion=off]) body[data-lab-motion] main :is(.io-options input:checked+span,.cl-chip[aria-pressed=true],.cl-vial[data-used=yes],.mb-tasks button[aria-current=true],.dd-modes button[aria-pressed=true]){transition:background-color .27s,border-color .27s,color .27s,box-shadow .27s}
+ /* A passport enters from its own dialog surface, not the document behind it. */
+ html:not([data-science-motion=off]) body[data-lab-motion=periodic] #el-dialog[open]::backdrop{animation:lm-passport-cover .26s ease-out both}
+ @keyframes lm-passport-cover{from{opacity:0}to{opacity:1}}
+}

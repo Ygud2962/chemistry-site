@@ -5,6 +5,63 @@ const $=(sel)=>host.querySelector(sel),E=s=>String(s??'').replace(/[&<>"']/g,m=>
 let view='home',topicId=null,topicSearch='',section='',grade='',teacherSet=null,projector=null,flashData=null,draftError='',printKey=false,toastTimer;
 const nav=document.querySelector('#study-nav'),toast=document.querySelector('#study-toast'),sections=[...new Set(T.map(t=>t.section))];
 const getSession=()=>S().session,setSession=s=>{const d=S();d.session=s;C.persist(d)};
+/* Editorial motion: DOM/state are synchronous; effects never gate navigation or mask answers. */
+const motionPref=matchMedia('(prefers-reduced-motion: reduce)'),printPref=matchMedia('print');
+let previousScene=null;
+function motionOK(){return document.documentElement.dataset.scienceMotion!=='off'&&!motionPref.matches&&!printPref.matches}
+function moveIn(el,dy=9,duration=420,delay=0){if(!el?.animate||!motionOK())return;el.animate([{transform:'translateY('+dy+'px)',opacity:.82},{transform:'none',opacity:1}],{duration,delay,easing:'cubic-bezier(.2,.75,.2,1)',fill:delay?'backwards':'none'})}
+function glide(el,from,to,duration=500){if(!el?.animate||!motionOK()||from===to)return;el.animate([{width:from},{width:to}],{duration,easing:'cubic-bezier(.17,.82,.3,1)'})}
+function animatePanel(el,from,to,time=500){if(!el?.animate||!motionOK())return;el.animate([from,to],{duration:time,easing:'cubic-bezier(.17,.8,.3,1)'})}
+function captureScene(){
+ const q=getSession(),face=flashData,p=projector;
+ const key=view+'|'+(view==='learn'?topicId??'':view==='session'?q?.ids?.[q.index]??'':view==='projector'?p?.index??0:view==='flash'?face?.index??0:'');
+ return{key,view,feedback:!!host.querySelector('.st-feedback'),hint:!!host.querySelector('.st-hint'),flash:view==='flash'&&!!face?.revealed,projector:view==='projector'&&!!p?.reveal,meter:host.querySelector('.st-meter i')?.style.getPropertyValue('--value')||'0%'};
+}
+function beforeRender(){
+ const prev=previousScene;return{prev,orders:new Map([...host.querySelectorAll('.st-order li')].map(el=>[el.querySelector('span')?.textContent,el.getBoundingClientRect().top]))}
+}
+function studyMotion(old){
+ const now=captureScene(),prev=old.prev,same=prev?.key===now.key,routeChange=prev?.view!==view;
+ previousScene=now;
+ if(!motionOK())return;
+ if(!same){
+  if(routeChange||view==='learn')moveIn(host.querySelector('.st-heading'),12,390);
+  if(view==='learn'){moveIn($('.cs-lesson'),10,500,35);moveIn($('.cs-lesson-practice'),9,420,75)}
+  if(['practice','exam','teacher'].includes(view))moveIn(host.querySelector('.cs-sheet,.st-setup'),8,390,30);
+  if(view==='review')host.querySelectorAll('.st-box').forEach((el,i)=>moveIn(el,10,420,Math.min(100,38*i)));
+  if(view==='progress')host.querySelectorAll('.st-progress-head>div').forEach((el,i)=>moveIn(el,12,420,Math.min(120,30*i)));
+  if(view==='session'){
+    moveIn(host.querySelector('.st-question h3'),9,430);
+    host.querySelectorAll('.st-question-meta span').forEach((el,i)=>moveIn(el,5,300,22*i));
+    host.querySelectorAll('.st-choice,.st-order li,.st-match label,.st-answer-input').forEach((el,i)=>moveIn(el,6,385,Math.min(100,25*i)));
+    moveIn($('#answer-form .st-actions'),4,310,70);
+  }
+  if(view==='flash'){moveIn($('.st-flash-face'),10,390);moveIn($('.st-flash .st-actions'),5,360,65)}
+  if(view==='projector'){moveIn($('.st-projector h2'),10,390);moveIn($('.projector-question'),8,375,35)}
+  if(view==='results'){moveIn($('.st-finish'),12,460);animatePanel($('.st-finish-score strong'),{transform:'scale(.94)'},{transform:'none'},470);host.querySelectorAll('.st-review-results>details').forEach((el,i)=>moveIn(el,7,370,Math.min(130,28*i)))}
+ }
+ if(view==='session'&&same&&old.orders.size)host.querySelectorAll('.st-order li').forEach(el=>{
+  const y=old.orders.get(el.querySelector('span')?.textContent);if(y==null)return;
+  const diff=y-el.getBoundingClientRect().top;if(Math.abs(diff)>1)animatePanel(el,{transform:'translateY('+diff+'px)'},{transform:'none'},280)
+ });
+ if(now.feedback&&(!same||!prev.feedback)){
+  const f=$('.st-feedback');moveIn(f,8,400);f?.classList.add('study-motion-feedback');
+  if(f?.classList.contains('mistake'))animatePanel(f.querySelector('.st-kicker'),{transform:'translateX(6px)'},{transform:'none'},300)
+ }
+ if(now.hint&&(!same||!prev.hint))moveIn($('.st-hint'),7,410);
+ if(view==='flash'&&same&&now.flash!==prev.flash){
+  animatePanel($('.st-flash-face'),{transform:'perspective(1000px) rotateY(-23deg) scale(.985)'},{transform:'perspective(1000px) rotateY(0deg) scale(1)'},510);
+  $('.st-flash-face')?.classList.add('study-motion-flip')
+ }
+ if(now.projector&&(!same||!prev.projector))moveIn($('.projector-reveal'),10,450);
+ const meter=host.querySelector('.st-meter i');if(!same)glide(meter,prev?.view===view?prev.meter:'0%',now.meter,590)
+ if(view==='progress'||view==='results')host.querySelectorAll('.st-meter i').forEach(el=>{if(el!==meter)glide(el,'0%',el.style.getPropertyValue('--value')||'0%',620)})
+}
+function stopMotion(){host.getAnimations?.({subtree:true}).forEach(a=>a.cancel())}
+motionPref.addEventListener?.('change',()=>{if(motionPref.matches)stopMotion()});
+new MutationObserver(()=>{if(!motionOK())stopMotion()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-science-motion']});
+addEventListener('beforeprint',stopMotion);
+
 function notify(msg){toast.textContent=msg;toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.hidden=true,4200)}
 function focusNode(el){if(el){el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}}
 function focus(){const el=host.querySelector('.st-feedback')||host.querySelector('.st-flash-face h3')||host.querySelector('.st-question h3')||host.querySelector('h1, h2');if(el){el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}}
@@ -25,7 +82,7 @@ function topics(hero=true){
  '<section class="cs-catalog" aria-labelledby="cs-cattitle"><div class="cs-catalog-title"><div><p class="cs-overline">9–11 классы</p><h2 id="cs-cattitle" tabindex="-1">Выбери тему</h2></div><label class="cs-search"><span>Найти тему</span><input id="st-topic-search" type="search" placeholder="Например, атом" value="'+E(topicSearch)+'"></label></div><div class="cs-filter-line"><div class="cs-grades" aria-label="Фильтр по классу">'+['','9','10','11'].map(g=>'<button type="button" data-action="grade" data-value="'+g+'" aria-pressed="'+(g===grade)+'">'+(g?g+' класс':'Все классы')+'</button>').join('')+'</div><small id="st-found" role="status"></small></div><ol id="st-topics" class="cs-topics"></ol><button class="cs-loadmore" type="button" id="cs-more-topics" data-action="more-topics" hidden>Показать ещё темы ↓</button></section>'
 }
 let topicLimit=6;
-function paintTopics(){const a=filterTopics();$('#st-found').textContent=a.length+' '+word(a.length,'тема','темы','тем');$('#st-topics').innerHTML=a.length?a.slice(0,topicLimit).map(cardTopic).join(''):'<li class="st-empty">Таких тем нет. Попробуй другое слово или выбери все классы. '+btn('clear-filters','Сбросить фильтры','','secondary-st')+'</li>';$('#cs-more-topics').hidden=a.length<=topicLimit}
+function paintTopics(){const previous=new Set([...host.querySelectorAll('#st-topics [data-action=learn]')].map(x=>x.dataset.topic)),a=filterTopics();$('#st-found').textContent=a.length+' '+word(a.length,'тема','темы','тем');$('#st-topics').innerHTML=a.length?a.slice(0,topicLimit).map(cardTopic).join(''):'<li class="st-empty">Таких тем нет. Попробуй другое слово или выбери все классы. '+btn('clear-filters','Сбросить фильтры','','secondary-st')+'</li>';$('#cs-more-topics').hidden=a.length<=topicLimit;if(motionOK())host.querySelectorAll('#st-topics .cs-topic').forEach((el,i)=>{if(!previous.has(el.querySelector('[data-action=learn]')?.dataset.topic))moveIn(el,6,365,Math.min(95,21*i))})}
 function think(t){const q=t.questions.find(q=>q.difficulty==='basic'&&q.type==='number')||t.questions.find(q=>q.type==='single')||t.questions[0];if(!q)return '';return '<aside class="cs-think"><p class="cs-overline">Минутка на размышление</p><h3>'+E(q.prompt)+'</h3>'+(q.type==='single'?'<p class="cs-think-options">'+q.options.map(x=>E(C.label(x))).join(' · ')+'</p>':'')+'<details><summary>Посмотреть разбор</summary><p><strong>'+E(C.correct(q))+'</strong></p><p>'+E(q.explanation||'')+'</p></details></aside>'}
 function learn(){const t=C.topic(topicId)||T[0];return '<a class="cs-back" href="study.html" data-tab="home">← К темам</a>'+heading('Тема '+String(T.indexOf(t)+1).padStart(2,'0')+' / '+t.grade+' класс · '+t.section,E(t.title),'')+'<article class="cs-lesson"><p class="cs-lead">'+E(t.summary)+'</p><h2>Главное</h2><ul>'+(t.keyPoints||[]).map(p=>'<li>'+E(p)+'</li>').join('')+'</ul>'+think(t)+'<div class="cs-lesson-foot"><a href="'+E(C.topicHref(t))+'">Открыть полный материал →</a></div></article><div class="cs-lesson-practice"><div><p class="cs-overline">Проверка знаний</p><h2>Теперь попробуй сам</h2></div><div class="st-actions">'+btn('quick','Решать задачи →','data-topic="'+E(t.id)+'"')+btn('flash-topic','Карточки','data-topic="'+E(t.id)+'"','secondary-st')+'</div></div>'}
 const topicOpts=(v='',g='')=>opt('','Все темы',v)+T.filter(t=>!g||String(t.grade)===String(g)).map(t=>opt(t.id,t.title,v)).join(''),gradeOpts=(g)=>opt('','Все классы',g)+[9,10,11].map(n=>opt(n,n+' класс',g)).join('');
@@ -57,7 +114,7 @@ function progress(){const s=C.stats();return heading('Ваши результа�
 function teacherQuestion(q,i,show=true){const t=C.topic(q.topic);let body='<p class="worksheet-context">'+E(t.title)+' · '+E(types[q.type])+'</p><strong>'+(i+1)+'. '+E(q.prompt)+'</strong>';if(['single','multi','order'].includes(q.type))body+='<ul>'+C.shuffle(C.options(q),C.seeded('print'+q.id)).map((x,j)=>'<li>'+String.fromCharCode(65+j)+'. '+E(x)+'</li>').join('')+'</ul>';if(q.type==='match'){const p=C.matchPairs(q);body+='<div class="worksheet-match"><ol>'+p.left.map(x=>'<li>'+E(x)+'</li>').join('')+'</ol><ol type="A">'+C.shuffle(p.right,C.seeded(q.id)).map(x=>'<li>'+E(x)+'</li>').join('')+'</ol></div>'}return '<article>'+body+'<div class="worksheet-line">Ответ: ______________________________________________'+(q.unit?' '+E(q.unit):'')+'</div></article>'}
 function teacher(){return heading('Методический кабинет','Учителю','Выберите тему и соберите рабочий лист для печати или показа на мультиборде.')+'<div class="st-setup"><form id="teacher-form">'+formFields('teacher')+'<button class="primary-st" type="submit">Собрать вариант →</button></form></div>'+(teacherSet?'<section class="st-worksheet"><div class="st-heading compact no-print"><div><h2>Рабочий лист · '+teacherSet.length+' заданий</h2><p>Состав варианта одинаков при показе и печати.</p></div><div class="st-actions">'+btn('teacher-print','Печать / PDF')+btn('teacher-project','На мультиборд','','secondary-st')+'<label class="st-check-print"><input type="checkbox" id="print-key" '+(printKey?'checked':'')+'> Ключ ответов</label></div></div><div class="worksheet-paper" id="worksheet-paper"><div class="worksheet-title"><h3>Химия · Практические задания</h3><p>Имя _____________________ Класс ______ Дата __________</p></div>'+teacherSet.map(teacherQuestion).join('')+'<div class="worksheet-keys" '+(printKey?'':'hidden')+'><h3>Ключ ответов</h3>'+teacherSet.map((q,i)=>'<p><b>'+(i+1)+'. '+E(C.correct(q))+'</b><br>'+E(q.explanation)+'</p>').join('')+'</div></div></section>':'')}
 function projectorView(){const p=projector,q=teacherSet[p.index];return '<div class="st-projector"><div class="st-projector-bar"><span>Химия / '+(p.index+1)+' из '+teacherSet.length+'</span>'+btn('project-close','Закрыть ×','','secondary-st')+'</div><h2 tabindex="-1">'+E(q.prompt)+'</h2><div class="projector-question">'+teacherQuestion(q,p.index)+'</div>'+(p.reveal?'<div class="projector-reveal"><strong>'+E(C.correct(q))+'</strong><p>'+E(q.explanation)+'</p></div>':'')+'<div class="st-actions">'+btn('project-prev','← Назад',p.index===0?'disabled':'','secondary-st')+btn('project-reveal',p.reveal?'Скрыть ответ':'Показать ответ')+btn('project-next','Далее →',p.index===teacherSet.length-1?'disabled':'','secondary-st')+'</div></div>'}
-function render(){let active=['learn'].includes(view)?'topics':['session','results'].includes(view)?(getSession()?.mode==='exam'?'exam':'practice'):view==='flash'?'review':view==='projector'?'teacher':view;nav.querySelectorAll('[data-tab]').forEach(b=>{if(b.dataset.tab===active||b.dataset.tab==='home'&&active==='topics')b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});host.dataset.route=view;const pages={home:overview,topics,learn,practice:()=>setup('practice'),exam:()=>setup('exam'),review,flash,session,results:summary,progress,teacher,projector:projectorView};host.innerHTML=(pages[view]||overview)();if(view==='topics'||view==='home')paintTopics();if(['practice','exam','teacher'].includes(view))syncPool($('form'));document.body.classList.toggle('worksheet-ready',view==='teacher'&&!!teacherSet)}
+function render(){const oldMotion=beforeRender();let active=['learn'].includes(view)?'topics':['session','results'].includes(view)?(getSession()?.mode==='exam'?'exam':'practice'):view==='flash'?'review':view==='projector'?'teacher':view;nav.querySelectorAll('[data-tab]').forEach(b=>{if(b.dataset.tab===active||b.dataset.tab==='home'&&active==='topics')b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});host.dataset.route=view;const pages={home:overview,topics,learn,practice:()=>setup('practice'),exam:()=>setup('exam'),review,flash,session,results:summary,progress,teacher,projector:projectorView};host.innerHTML=(pages[view]||overview)();if(view==='topics'||view==='home')paintTopics();if(['practice','exam','teacher'].includes(view))syncPool($('form'));document.body.classList.toggle('worksheet-ready',view==='teacher'&&!!teacherSet);studyMotion(oldMotion)}
 function action(a,b){const s=getSession(),q=s?qMap.get(s.ids[s.index]):null,t=b.dataset.topic&&C.topic(b.dataset.topic);
  switch(a){
  case 'grade':grade=b.dataset.value;history.replaceState(null,'',location.pathname+(grade?'?grade='+grade:''));topicLimit=6;host.querySelectorAll('[data-action=grade]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.value===grade)));paintTopics();break;

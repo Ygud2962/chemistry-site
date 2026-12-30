@@ -59,7 +59,7 @@
 .ct-task.ct-solved { border-top: 2px solid var(--ct-success); }
 .ct-solved .ct-badge { color: var(--ct-success); background: #dfede2; }
 .ct-task-title { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; }
-.ct-task-title span { color: var(--ct-accent); font-family: Georgia, serif; font-size: clamp(1.3rem,3.2vw,2rem); display: inline-block; line-height: 1.25; white-space: nowrap; }
+.ct-task-title span { color: var(--ct-accent); font-family: ScienceDisplay,Georgia,"Times New Roman",serif; font-size: clamp(1.3rem,3.2vw,2rem); display: inline-block; line-height: 1.25; white-space: nowrap; }
 .ct-question { flex: 1 0 auto; }
 .ct-check { margin: 24px 0 14px; }
 .ct-check label { display: block; font-size: .88rem; color: var(--ct-ink); font-weight: 650; margin-bottom: 9px; }

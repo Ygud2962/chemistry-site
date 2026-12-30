@@ -7,7 +7,7 @@
  --cs-bg:#0c1824;--cs-paper:#142636;--cs-ink:#f1f4f1;--cs-muted:#bac9d3;
  --cs-line:#3b5161;--cs-blue:#99e7df;--cs-action:#a5ece4;--cs-on-action:#0b2628;
  --cs-tint:#203b49;--cs-amber:#f8c399;--cs-ok:#a2ebbf;--cs-ok-bg:#18392b;
- --cs-no:#ffd2ac;--cs-no-bg:#3a2c25;--study-sans:ExpStudySans,system-ui,sans-serif;--study-display:ExpStudyDisplay,Georgia,serif;
+ --cs-no:#ffd2ac;--cs-no-bg:#3a2c25;--study-sans:ScienceText,Arial,"DejaVu Sans",sans-serif;--study-display:ScienceDisplay,Georgia,"Times New Roman",serif;
 }
 :root[data-theme=light] body.cs-workbook{
  --cs-bg:#f2f2e9;--cs-paper:#fbfcf5;--cs-ink:#182e39;--cs-muted:#425d68;
@@ -92,3 +92,59 @@
 @media(max-width:355px){.cs-workbook .cs-toolbar :is(a,summary){padding-inline:7px}.cs-workbook .cs-grades button{padding:8px}.cs-workbook .cs-plate-caption{padding-left:6px}.cs-workbook .cs-cover-copy{max-width:99%}}
 @media(prefers-reduced-motion:no-preference){.cs-workbook .cs-cover-copy{animation:exp-ink-in .55s ease-out both}#study-app.cs-paper :is(.st-feedback,.st-flash-face){animation:exp-ink-in .22s ease-out both}@keyframes exp-ink-in{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}}
 @media print{.cs-workbook .cs-toolbar,.cs-workbook .cs-cover,.cs-workbook .cs-map-cta,.cs-workbook .cs-plate-caption{display:none!important}.cs-workbook #study-app.cs-paper .st-worksheet{background:#fff!important;color:#000!important}}
+
+/* Living field journal — restrained in reading view, expressive on interaction. */
+.cs-workbook .cs-cover{--folio-light:#94e5dd;--folio-glow:#80d9cb35}
+.cs-workbook .cs-cover::after{content:"";position:absolute;pointer-events:none;z-index:0;inset:0;background:radial-gradient(ellipse at 77% 52%,var(--folio-glow),transparent 45%);opacity:.6}
+.cs-workbook .cs-plate-caption{z-index:2}
+.cs-workbook #study-app.cs-paper :is(.st-question,.st-flash,.st-finish,.cs-lesson,.cs-sheet,.st-box){position:relative}
+.cs-workbook #study-app.cs-paper .st-feedback{position:relative;overflow:hidden}
+.cs-workbook #study-app.cs-paper .st-feedback::before,.cs-workbook #study-app.cs-paper .st-flash-face::after{content:"";position:absolute;pointer-events:none;inset:0;opacity:0;border-radius:inherit}
+.cs-workbook #study-app.cs-paper .st-flash-face{position:relative;isolation:isolate;overflow:hidden;transform-origin:50% 50%;background:radial-gradient(ellipse at 85% 2%,color-mix(in srgb,var(--cs-blue) 12%, transparent),transparent 63%),var(--cs-tint)}
+.cs-workbook #study-app.cs-paper .st-flash-face h3{position:relative;z-index:1}
+.cs-workbook .cs-toolbar :is(a,summary),.cs-workbook .cs-grades button,.cs-workbook .cs-solve,.cs-workbook .cs-loadmore,
+.cs-workbook #study-app.cs-paper :is(.primary-st,.secondary-st,.order-button,.st-choice,.st-choice-letter,.st-rowlist button){transition:background-color .2s,border-color .22s,color .2s,box-shadow .25s,transform .25s}
+.cs-workbook #study-app.cs-paper :is(.st-choice,.st-order li,.st-match label){transition:background-color .2s,border-color .2s,box-shadow .25s}
+.cs-workbook #study-app.cs-paper .st-meter i{position:relative;isolation:isolate;background:linear-gradient(90deg,color-mix(in srgb,var(--cs-blue) 74%,var(--cs-tint)),var(--cs-blue));transition:none}
+.cs-workbook #study-app.cs-paper .st-meter i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 30%,#fff4 50%,transparent 70%);background-size:250% 100%;pointer-events:none}
+.cs-workbook #study-app.cs-paper .st-finish-score{position:relative;overflow:hidden}
+.cs-workbook #study-app.cs-paper .st-finish-score strong{display:block}
+@media screen and (prefers-reduced-motion:no-preference){
+ /* Disable older all-or-nothing fades; JS targets only changed content. */
+ .cs-workbook #study-app.cs-paper>.st-heading,.cs-workbook #study-app.cs-paper>.st-session-grid,.cs-workbook #study-app.cs-paper>.st-setup,.cs-workbook #study-app.cs-paper :is(.st-feedback,.st-flash-face){animation:none}
+ .cs-workbook .cs-cover .cs-cover-copy{animation:none}
+ .cs-workbook .cs-cover .cs-cover-copy>*{animation:journal-copy-in .58s cubic-bezier(.2,.7,.2,1) both}
+ .cs-workbook .cs-cover .cs-cover-copy h1{animation-delay:45ms}
+ .cs-workbook .cs-cover .cs-cover-copy>p:not(.cs-overline){animation-delay:90ms}
+ .cs-workbook .cs-cover .cs-map-cta{animation-delay:140ms}
+ .cs-workbook .cs-cover .cs-cover-art img{animation:journal-lens-in 1.5s cubic-bezier(.18,.65,.24,1) both;transform-origin:70% 48%}
+ .cs-workbook .cs-cover::after{animation:journal-aura 1.8s ease-out both}
+ .cs-workbook .cs-plate-caption{animation:journal-copy-in .55s .13s cubic-bezier(.2,.7,.2,1) both}
+ .cs-workbook #study-app.cs-paper .st-meter i::after{animation:journal-meter-light 1.05s ease-out 1}
+ .cs-workbook #study-app.cs-paper .study-motion-feedback::before{animation:journal-feedback-ring .65s cubic-bezier(.18,.72,.2,1) both;border:3px solid currentColor}
+ .cs-workbook #study-app.cs-paper .study-motion-flip::after{animation:journal-card-light .7s ease-out both;background:linear-gradient(110deg,transparent 20%,color-mix(in srgb,var(--cs-blue) 19%,transparent) 50%,transparent 76%);background-size:260% 100%}
+ .cs-workbook #study-app.cs-paper .st-choice:has(input:checked) .st-choice-letter{animation:journal-choice .28s cubic-bezier(.2,.8,.22,1) both}
+ .cs-workbook #study-app.cs-paper .st-choice:has(input:checked){box-shadow:inset 3px 0 var(--cs-blue),0 4px 16px color-mix(in srgb,var(--cs-blue) 8%,transparent)}
+ @keyframes journal-copy-in{from{opacity:.78;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+ @keyframes journal-lens-in{from{transform:scale(1.075) translateX(-1%)}to{transform:none}}
+ @keyframes journal-aura{from{opacity:.08;transform:translateX(-5%)}to{opacity:.6;transform:none}}
+ @keyframes journal-meter-light{0%{background-position:100% 0;opacity:0}20%{opacity:.7}100%{background-position:0 0;opacity:0}}
+ @keyframes journal-feedback-ring{0%{opacity:.24;transform:scale(.985)}100%{opacity:0;transform:scale(1)}}
+ @keyframes journal-card-light{0%{background-position:100% 0;opacity:.22}45%{opacity:.68}100%{background-position:0 0;opacity:0}}
+ @keyframes journal-choice{0%{transform:scale(.94)}48%{transform:scale(1.12)}100%{transform:none}}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .cs-workbook .cs-toolbar a:hover,.cs-workbook .cs-grades button:not([aria-pressed=true]):hover,.cs-workbook #study-app.cs-paper :is(.secondary-st,.order-button):not(:disabled):hover{transform:translateY(-2px)}
+ .cs-workbook #study-app.cs-paper .primary-st:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 7px 18px color-mix(in srgb,var(--cs-blue) 21%,transparent)}
+ .cs-workbook .cs-map-cta span,.cs-workbook .cs-solve span{display:inline-block;transition:transform .25s}
+ .cs-workbook .cs-map-cta:hover span{transform:translateY(3px)}
+ .cs-workbook .cs-solve:hover span{transform:translateX(4px)}
+ .cs-workbook #study-app.cs-paper .st-choice:hover{box-shadow:inset 2px 0 var(--cs-blue)}
+}
+@media(prefers-reduced-motion:reduce){.cs-workbook .cs-frame *, .cs-workbook .cs-frame *::before,.cs-workbook .cs-frame *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{.cs-workbook #study-app.cs-paper *, .cs-workbook #study-app.cs-paper *::before,.cs-workbook #study-app.cs-paper *::after{animation:none!important;transition:none!important}.cs-workbook #study-app.cs-paper .st-meter i::after{display:none}}
+html[data-science-motion=off] .cs-workbook .cs-frame *,html[data-science-motion=off] .cs-workbook .cs-frame *::before,html[data-science-motion=off] .cs-workbook .cs-frame *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media screen and (prefers-reduced-motion:no-preference){
+ .cs-workbook .cs-cover::after{animation:journal-aura 1.7s ease-out both,journal-field-drift 7s 1.7s ease-in-out 3 alternate}
+ @keyframes journal-field-drift{0%{opacity:.52;transform:translateX(0)}100%{opacity:.73;transform:translateX(3.3%) scale(1.04)}}
+}

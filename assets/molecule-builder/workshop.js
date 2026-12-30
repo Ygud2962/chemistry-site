@@ -108,7 +108,7 @@ function draw(){
  ctx.beginPath();ctx.moveTo(a.x+ox,a.y+oy);ctx.lineTo(b.x+ox,b.y+oy);ctx.strokeStyle='#050e18';ctx.lineWidth=Math.max(6,scale*.107);ctx.lineCap='round';ctx.stroke();ctx.strokeStyle=g;ctx.lineWidth=Math.max(3.6,scale*.077);ctx.stroke();ctx.beginPath();ctx.moveTo(a.x+ox-1,a.y+oy-1);ctx.lineTo(b.x+ox-1,b.y+oy-1);ctx.strokeStyle='#eaf6f49c';ctx.lineWidth=1;ctx.stroke();}
  }else {const r=a.r;ctx.save();ctx.shadowBlur=12;ctx.shadowColor='#0009';ctx.drawImage(sphereMaterial(a.symbol),a.x-r,a.y-r,2*r,2*r);ctx.shadowBlur=0;ctx.fillStyle='#e6f9f1';
  const label=elements[a.symbol].color;ctx.strokeStyle='#0716268a';ctx.lineWidth=2;
- ctx.fillStyle=['O','C','N'].includes(a.symbol)?'#f7faf5':'#112733';ctx.font='700 '+Math.round(Math.max(12,r*.78))+'px Field, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(a.symbol,a.x,a.y);ctx.restore()}}
+ ctx.fillStyle=['O','C','N'].includes(a.symbol)?'#f7faf5':'#112733';ctx.font='700 '+Math.round(Math.max(12,r*.78))+'px ScienceText,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(a.symbol,a.x,a.y);ctx.restore()}}
  canvas.setAttribute('aria-label','Модель '+task.formula+', '+task.geometry+'. '+task.angle+'. Стрелки вращают модель, плюс и минус меняют масштаб.');
 }
 function rotate(d,p=0){yaw+=d;pitch=Math.max(-1.28,Math.min(1.28,pitch+p));draw()}

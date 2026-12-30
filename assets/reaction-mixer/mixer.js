@@ -13,7 +13,7 @@ const clamp=(n,min=0,max=1)=>Math.max(min,Math.min(max,n)),smooth=n=>{n=clamp(n)
 const rng=(seed)=>{let x=Math.imul(seed+5,2654435761);x^=x>>>13;x=Math.imul(x,1597334677);return ((x^(x>>>15))>>>0)/4294967296};
 function savePair(){try{let raw=JSON.parse(localStorage.getItem(progressKey)||'[]'),ids=new Set(Array.isArray(raw)?raw.filter(k=>D.pairs[k]):[]);ids.add(D.key(a.value,b.value));localStorage.setItem(progressKey,JSON.stringify([...ids]))}catch{}}
 function liquidsPath(){ctx.beginPath();ctx.moveTo(245,220);ctx.bezierCurveTo(245,201,318,189,400,190);ctx.bezierCurveTo(484,189,555,201,555,220);ctx.lineTo(555,447);ctx.bezierCurveTo(553,466,483,477,400,477);ctx.bezierCurveTo(317,477,248,465,245,447);ctx.closePath()}
-function paintBase(name){let im=available(name)||available('clear')||available('empty');if(im)ctx.drawImage(im,0,0,W,H);else{ctx.fillStyle='#102333';ctx.fillRect(0,0,W,H);ctx.fillStyle='#dfece9';ctx.font='24px system-ui';ctx.textAlign='center';ctx.fillText('Подготовка оптического стенда…',W/2,H/2)}}
+function paintBase(name){let im=available(name)||available('clear')||available('empty');if(im)ctx.drawImage(im,0,0,W,H);else{ctx.fillStyle='#102333';ctx.fillRect(0,0,W,H);ctx.fillStyle='#dfece9';ctx.font='24px ScienceText,Arial,sans-serif';ctx.textAlign='center';ctx.fillText('Подготовка оптического стенда…',W/2,H/2)}}
 function circle(x,y,r,alpha){if(alpha<=0||r<=0)return;
  ctx.save();ctx.globalAlpha=alpha;let g=ctx.createRadialGradient(x-r*.28,y-r*.36,r*.06,x,y,r);
  g.addColorStop(0,'rgba(255,255,255,.12)');g.addColorStop(.50,'rgba(121,186,204,.02)');g.addColorStop(.79,'rgba(30,49,61,.12)');g.addColorStop(.87,'rgba(225,247,245,.49)');g.addColorStop(.94,'rgba(255,255,255,.81)');g.addColorStop(1,'rgba(236,254,253,.06)');

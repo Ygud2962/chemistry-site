@@ -75,7 +75,7 @@ window.IonScene=(big,small)=>{
  function circle(g,x,y,r,col,stroke){g.beginPath();g.arc(x,y,r,0,Math.PI*2);if(col){g.fillStyle=col;g.fill()}if(stroke){g.strokeStyle=stroke;g.stroke()}}
  function ell(g,x,y,rx,ry,col,stroke){g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);if(col){g.fillStyle=col;g.fill()}if(stroke){g.strokeStyle=stroke;g.stroke()}}
  function line(g,x,y,X,Y,c,w=1){g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.strokeStyle=c;g.lineWidth=w;g.stroke()}
- function text(g,s,x,y,size=11,color='#d3e3e4',align='center',weight=500){g.font=weight+' '+size+'px system-ui,sans-serif';g.textAlign=align;g.textBaseline='middle';g.fillStyle=color;g.fillText(s,x,y)}
+ function text(g,s,x,y,size=11,color='#d3e3e4',align='center',weight=500){g.font=weight+' '+size+'px ScienceText,Arial,sans-serif';g.textAlign=align;g.textBaseline='middle';g.fillStyle=color;g.fillText(s,x,y)}
  function shadow(g,x,y,rx,ry,col){g.save();g.translate(x,y);g.scale(1,ry/rx);let gr=g.createRadialGradient(0,0,0,0,0,rx);gr.addColorStop(0,col);gr.addColorStop(1,'#0000');circle(g,0,0,rx,gr);g.restore()}
  function room(g,w,h){
   g.fillStyle=lin(g,0,0,0,h,[[0,'#081522'],[.58,'#112837'],[.79,'#122c3a'],[.82,'#132633'],[1,'#05131e']]);g.fillRect(0,0,w,h);
